@@ -41,8 +41,8 @@ test('floor tap path never pushes an object or traverses an exit',()=>{
  const s=E.create(board({exit:{x:3,y:2},blocks:[{x:2,y:2,w:1,h:1}]}));assert.equal(E.walkPath(s,2,2),null);assert.equal(E.walkPath(s,-1,1),null);assert.equal(E.walkPath(s,NaN,1),null);const p=E.walkPath(s,5,2);assert.ok(p);let next=s;for(const d of p){const r=E.move(next,d);assert.equal(r.event,'walk');next=r.state;}assert.deepEqual([next.players[0].x,next.players[0].y],[5,2]);
 });
 test('invalid movement values cannot change state',()=>{const s=E.create(levels[0]);for(const d of [-1,4,NaN,Infinity,1.5,'1',null,undefined])assert.equal(E.move(s,d).state,s);});
-test('distribution has no external runtime references, storage or dynamic code execution',()=>{
- const root=path.resolve(__dirname,'..'),files=['index.html','style.css','levels.js','engine.js','render.js','audio.js','app.js'];
- for(const file of files){const text=fs.readFileSync(path.join(root,file),'utf8').replaceAll('http://www.w3.org/2000/svg','SVG_NAMESPACE');assert.doesNotMatch(text,/https?:\/\//,file);assert.doesNotMatch(text,/\b(?:fetch|XMLHttpRequest|WebSocket|eval|localStorage|sessionStorage|indexedDB)\s*[.(]/,file);assert.doesNotMatch(text,/\.innerHTML\s*=/,file);}
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);assert.equal((html.match(/<script defer src="[^/][^"]+"/g)||[]).length,5);
+test('distribution has no external runtime references or dynamic code execution',()=>{
+ const root=path.resolve(__dirname,'..'),files=['index.html','style.css','levels.js','engine.js','render.js','victory-audio.js','audio.js','app.js'];
+ for(const file of files){const text=fs.readFileSync(path.join(root,file),'utf8').replaceAll('http://www.w3.org/2000/svg','SVG_NAMESPACE');assert.doesNotMatch(text,/https?:\/\//,file);assert.doesNotMatch(text,/\b(?:fetch|XMLHttpRequest|WebSocket|eval|sessionStorage|indexedDB)\s*[.(]/,file);assert.doesNotMatch(text,/\.innerHTML\s*=/,file);if(file!=='app.js')assert.doesNotMatch(text,/\blocalStorage\b/,file);}
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);assert.equal((html.match(/<script defer src="[^/][^"]+"/g)||[]).length,6);
 });

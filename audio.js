@@ -1,8 +1,8 @@
 (function(root){
   'use strict';
-  // Original short effects, synthesized locally. No audio files or network.
+  // Short synthesized effects and the locally bundled KURA victory recording.
   class Effects {
-    constructor(){this.enabled=true;this.context=null;this.master=null;this.last=0;}
+    constructor(){this.enabled=true;this.context=null;this.master=null;this.last=0;this.winBuffer=null;this.winVoice=null;}
     unlock(){
       if(!this.enabled)return;
       try{
@@ -11,7 +11,7 @@
         if(this.context.state==='suspended')this.context.resume().catch(()=>{});
       }catch{this.enabled=false;}
     }
-    toggle(){this.enabled=!this.enabled;if(this.enabled)this.unlock();else if(this.master&&this.context)this.master.gain.cancelScheduledValues(this.context.currentTime);return this.enabled;}
+    toggle(){this.enabled=!this.enabled;if(this.enabled)this.unlock();else if(this.master&&this.context){this.stopWin();this.master.gain.cancelScheduledValues(this.context.currentTime);}return this.enabled;}
     tone(frequency,start,duration,type='sine',volume=.18,end=frequency){
       const a=this.context;if(!a||a.state!=='running'||!this.enabled)return;
       const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;
@@ -19,7 +19,38 @@
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
       o.connect(g);g.connect(this.master);o.start(t);o.stop(t+duration+.02);o.onended=()=>{o.disconnect();g.disconnect();};
     }
-    play(event){
+    playWin(delay){
+      const context=this.context;
+      if(!this.winBuffer){
+        const pcm=root.atob(root.KuraVictoryPcm);
+        this.winBuffer=context.createBuffer(2,pcm.length/4,24000);
+        for(let channel=0;channel<2;channel++){
+          const samples=this.winBuffer.getChannelData(channel);
+          for(let i=0;i<samples.length;i++){
+            const offset=i*4+channel*2,word=pcm.charCodeAt(offset)|(pcm.charCodeAt(offset+1)<<8);
+            samples[i]=((word<<16)>>16)/32768;
+          }
+        }
+      }
+      this.stopWin();
+      const voice=context.createBufferSource(),gain=context.createGain();
+      voice.buffer=this.winBuffer;
+      gain.gain.value=.67;
+      voice.connect(gain);
+      gain.connect(this.master);
+      this.winVoice={voice,gain};
+      voice.onended=()=>{if(this.winVoice?.voice===voice)this.winVoice=null;voice.disconnect();gain.disconnect();};
+      voice.start(context.currentTime+delay);
+    }
+    stopWin(){
+      const playing=this.winVoice;
+      if(!playing)return;
+      this.winVoice=null;
+      const now=this.context.currentTime;
+      playing.gain.gain.setTargetAtTime(0,now,.008);
+      playing.voice.stop(now+.045);
+    }
+    play(event,delay=0){
       if(!this.enabled||!this.context||this.context.state!=='running')return;
       const t=this.context.currentTime;if(t-this.last<.035&&event!=='win')return;this.last=t;
       switch(event){
@@ -31,10 +62,10 @@
         case 'undo':this.tone(650,0,.12,'sine',.14,330);break;
         case 'switch':this.tone(523,0,.065,'sine',.15);this.tone(784,.055,.1,'sine',.13);break;
         case 'exit':this.tone(659,0,.12);this.tone(988,.09,.2);break;
-        case 'win':[523.25,659.25,783.99,1046.5].forEach((f,i)=>{this.tone(f,i*.11,.4,'sine',.19);this.tone(f/2,i*.11,.3,'triangle',.07);});break;
+        case 'win':if(root.KuraVictoryPcm)this.playWin(delay);break;
       }
     }
-    muteNow(){if(this.context&&this.master)this.master.gain.setValueAtTime(0,this.context.currentTime);}
+    muteNow(){if(this.context&&this.master){this.stopWin();this.master.gain.setValueAtTime(0,this.context.currentTime);}}
     restoreVolume(){if(this.context&&this.master)this.master.gain.setValueAtTime(this.enabled?.24:0,this.context.currentTime);}
   }
   root.PuzzleEffects=Effects;

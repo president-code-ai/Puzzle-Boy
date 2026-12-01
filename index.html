@@ -8,12 +8,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>パズル</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23182c2a'/%3E%3Cpath d='M32 12v40M12 32h40' stroke='%23e9b861' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2378c8b1'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="levels.js"></script>
   <script defer src="engine.js"></script>
-  <script defer src="render.js?v=2"></script>
-  <script defer src="audio.js"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="render.js?v=3"></script>
+  <script defer src="victory-audio.js"></script>
+  <script defer src="audio.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <img id="board-sprites" src="assets/art/lantern-spirits.png" alt="" hidden>
@@ -30,23 +31,30 @@
     </header>
     <section class="play-area" aria-label="ゲーム">
       <div class="board-shell">
-        <div class="board-topline"><span class="mission"><i></i><span id="mission">出口の階段をめざそう</span></span><button id="zoom" class="zoom-button" aria-label="盤面を拡大する" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6"/></svg></button></div>
+        <div class="board-topline"><span class="mission"><i></i><span id="mission">出口の階段をめざそう</span></span></div>
         <canvas id="board" tabindex="0" role="img" aria-label="パズル盤面。方向キーで移動、Zで1手戻す、Cで仲間を切り替え。"></canvas>
-        <div id="goal-celebration" class="goal-celebration" aria-hidden="true" hidden><span>✧</span><strong>クリア！</strong><small>みんな、出口に到着！</small></div>
+        <div id="goal-celebration" class="goal-celebration" aria-hidden="true" hidden><span>✧</span><strong>クリア！</strong></div>
         <div class="board-bottomline"><span id="difficulty">やさしい</span><span class="completion"><span id="completed">0</span><span class="muted"> / 30 CLEAR</span></span></div>
         <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="console">
-        <div class="stats"><div><span class="eyebrow">STEPS</span><strong id="moves">0</strong><span class="stat-unit">歩</span></div><div><span class="eyebrow">TIME</span><strong id="timer">00:00</strong></div><button id="reset" class="subtle-button" aria-label="この面を最初からやり直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>やり直す</span></button></div>
+        <div class="stats">
+          <div><span class="eyebrow">STEPS</span><strong id="moves">0</strong><span class="stat-unit">歩</span></div>
+          <div><span class="eyebrow">TIME</span><strong id="timer">00:00</strong></div>
+          <div class="stats-actions">
+            <button id="zoom" class="zoom-button" aria-label="盤面を拡大する" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg></button>
+            <button id="reset" class="restart-button" aria-label="このステージを最初からやり直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>やり直す</span></button>
+          </div>
+        </div>
         <div class="controls">
-          <div class="dpad" role="group" aria-label="移動">
+          <div id="dpad" class="dpad" role="group" aria-label="移動">
             <button data-dir="0" class="up" aria-label="上に移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
             <button data-dir="3" class="left" aria-label="左に移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
             <span class="dpad-center" aria-hidden="true"><i></i></span>
             <button data-dir="1" class="right" aria-label="右に移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
             <button data-dir="2" class="down" aria-label="下に移動"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
           </div>
-          <div class="utility"><button id="undo" class="undo-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-6 6 6 6M3 11h12a6 6 0 0 1 0 12"/></svg><span>1手戻す</span><small>Z</small></button><button id="switch" class="switch-button" hidden><span class="friend-dots" aria-hidden="true">● ●</span><span>仲間を切替</span></button><span id="control-note" class="control-note">長押しで連続移動<br>盤面のスワイプでも移動</span></div>
+          <div class="utility"><button id="undo" class="undo-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-6 6 6 6M3 11h12a6 6 0 0 1 0 12"/></svg><span>1手戻す</span><small>Z</small></button><button id="switch" class="switch-button" aria-label="仲間を切り替える" hidden><span class="friend-dots" aria-hidden="true">● ●</span><span>仲間を切替</span></button></div>
         </div>
         <p class="tip" id="tip">扉の羽を横から押すと、くるりと回転。</p>
       </div>
