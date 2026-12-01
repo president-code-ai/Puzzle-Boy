@@ -1,12 +1,12 @@
 # ブラウザ用パズル
 
-**[ブラウザで遊ぶ（GitHub Pages）](https://president-code-ai.github.io/Puzzle-Boy/)**
+**[ブラウザで遊ぶ（GitHub Pages）](https://president-code-ai.github.io/Puzzle-Boy/index.html?v=2)**
 
 スマートフォンでは、QRコードをカメラで読み取って開けます。
 
-![ゲームの公開URLを開くQRコード](assets/Puzzle-Boy-QR.png)
+![更新版のゲームを開くQRコード](assets/Puzzle-Boy-QR-v2.png)
 
-[QRのPNG](assets/Puzzle-Boy-QR.png) / [印刷用SVG](assets/Puzzle-Boy-QR.svg)
+[更新版のQR画像を開く](assets/Puzzle-Boy-QR-v2.png) / [従来URLの印刷用SVG](assets/Puzzle-Boy-QR.svg)
 
 **`index.html` をダブルクリックして開くと、そのまま1面から遊べます。**
 インストール・サーバー・インターネット接続は不要です。本体7ファイルを同じフォルダーに置いてください。再配布する場合は `THIRD_PARTY_NOTICES.txt` のライセンス全文も必ず一緒に保持してください。
@@ -40,7 +40,7 @@
 
 公開リポジトリは [president-code-ai/Puzzle-Boy](https://github.com/president-code-ai/Puzzle-Boy)。ルートの `index.html` がゲーム本体で、Pagesの公開元は `main` ブランチの `/ (root)` です。トップURLで直接盤面が開きます。すべて相対パスで、`.nojekyll` を同梱しています。ビルド工程・依存追加・独自Actionsワークフローは不要です。
 
-QRは公開URL `https://president-code-ai.github.io/Puzzle-Boy/` を直接収録しています。短縮URL・外部QRサービス・追跡用リンクは使いません。既存の自作エンコーダーを再利用し、追加依存なしでPNGとSVGを作成しました。PNGからのURL復号、CRC、誤り訂正符号を検証しています。生成コードは `tools/generate-qr.cjs`。既存のQRは無断で上書きしない仕様です。
+更新版のQRは `https://president-code-ai.github.io/Puzzle-Boy/index.html?v=2` を直接開きます。短縮URL・外部QRサービス・追跡用リンクは使いません。`node tools/generate-qr.cjs --v2` で `.verification/qr-v2/` に同じQRを生成し、PNGからのURL復号、CRC、誤り訂正符号を確認できます。従来のQRはこれまでの公開URLを開きます。
 
 `.research/` と `.verification/` は全体をGit追跡から除外しています。調査資料・ブラウザプロファイル・認証用処理・ログを含めず、本体・QR・説明・検証用コードだけを公開します。
 
@@ -60,6 +60,6 @@ node --check audio.js
 
 `tests/browser.cjs` は検証専用で、遊ぶためには不要です。既存Edgeを専用プロファイルで起動します。OSの起動履歴・ブラウザ管理領域への影響を含む明示承認を得た場合だけ、`PUZZLE_BOY_BROWSER_APPROVED=1` を指定して実行してください。プロファイル・キャッシュ・TEMP・ログ・画面画像は `.verification/` に指定しています。ブラウザ保護を無効化するフラグは使用していません。
 
-公開版の検証では、さらに `PUZZLE_BOY_TEST_URL=https://president-code-ai.github.io/Puzzle-Boy/` を指定します。接続先はこの固定URLに限定し、実行記録は `.verification/pages/` に保存します。
+公開版の検証では、さらに `PUZZLE_BOY_TEST_URL=https://president-code-ai.github.io/Puzzle-Boy/index.html?v=2` を指定します。従来の公開URLも指定できます。実行記録は `.verification/pages/` に保存します。
 
 盤面の調査元と補正は [RESEARCH.md](RESEARCH.md)、検証範囲は [VALIDATION.md](VALIDATION.md)、参照データのライセンスは [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) を参照してください。

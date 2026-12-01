@@ -1,13 +1,15 @@
 'use strict';
 // A one-off, dependency-free QR Model 2 version 4 / medium encoder.
-// All output and verification data stay in this directory.
+// The optional graphics refresh leaves the original QR artwork in place.
 const fs=require('node:fs');
 const path=require('node:path');
 const zlib=require('node:zlib');
-const outputDirectory=path.resolve(__dirname,'..','assets');
-fs.mkdirSync(outputDirectory,{recursive:true});
 const assert=require('node:assert/strict');
-const URL='https://president-code-ai.github.io/Puzzle-Boy/';
+const refresh=process.argv.length===3&&process.argv[2]==='--v2';
+assert.ok(process.argv.length===2||refresh,'Usage: node tools/generate-qr.cjs [--v2]');
+const outputDirectory=path.resolve(__dirname,'..',refresh?'.verification/qr-v2':'assets');
+fs.mkdirSync(outputDirectory,{recursive:true});
+const URL='https://president-code-ai.github.io/Puzzle-Boy/'+(refresh?'index.html?v=2':'');
 const size=33,border=4,scale=24,side=(size+border*2)*scale;
 const payload=Buffer.from(URL,'utf8'),bits=[];
 function append(value,count){for(let i=count-1;i>=0;i--)bits.push((value>>>i)&1);}
