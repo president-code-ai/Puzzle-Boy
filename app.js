@@ -25,11 +25,13 @@
   }
   function draw(previous=null,event='walk'){
     cancelAnimationFrame(frame);
+    frame=0;
     if((!previous||view.reduced)&&!view.hasGoalEffect()){view.draw(state);return;}
     const start=performance.now(),current=state;
-    function tick(t){if(state!==current)return;const p=!previous||view.reduced?1:Math.min(1,(t-start)/150),ease=1-Math.pow(1-p,3);view.draw(current,previous,ease,event);if(p<1||view.hasGoalEffect(t))frame=requestAnimationFrame(tick);}
+    function tick(t){frame=0;if(state!==current)return;const p=!previous||view.reduced?1:Math.min(1,(t-start)/150),ease=1-Math.pow(1-p,3);view.draw(current,previous,ease,event);if(p<1||view.hasGoalEffect(t))frame=requestAnimationFrame(tick);}
     frame=requestAnimationFrame(tick);
   }
+  $('board-sprites').addEventListener('load',()=>{if(!frame)draw();});
   function cancelGoal(){clearTimeout(goalTimer);goalTimer=0;pendingWin=false;view.clearGoalEffect();$('goal-celebration').hidden=true;}
   function settleWin(){if(!pendingWin||!state.won||document.hidden||$('panel').open)return;cancelGoal();draw();showWin();}
   function finish(){completed.add(index);pauseClock();sync();stopInput();pendingWin=true;$('goal-celebration').hidden=false;announce('クリア！ みんな、出口に到着しました');const finished=state;goalTimer=setTimeout(()=>{goalTimer=0;if(state===finished)settleWin();},view.arrival?.duration||180);}
